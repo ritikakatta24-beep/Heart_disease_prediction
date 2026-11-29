@@ -286,7 +286,7 @@
                     <label for="MentHlth">Poor Mental Health Days <span class="hint">(past 30)</span></label>
                     <div class="number-input-wrap">
                         <button type="button" class="num-btn" onclick="adjustVal('MentHlth',-1)">−</button>
-                        <input type="number" id="MentHlth" name="MentHlth" value="0" min="0" max="30" required>
+                        <input type="number" id="MentHlth" name="MentHlth" placeholder="0" min="0" max="30" required>
                         <button type="button" class="num-btn" onclick="adjustVal('MentHlth',1)">+</button>
                     </div>
                 </div>
@@ -294,7 +294,7 @@
                     <label for="PhysHlth">Poor Physical Health Days <span class="hint">(past 30)</span></label>
                     <div class="number-input-wrap">
                         <button type="button" class="num-btn" onclick="adjustVal('PhysHlth',-1)">−</button>
-                        <input type="number" id="PhysHlth" name="PhysHlth" value="0" min="0" max="30" required>
+                        <input type="number" id="PhysHlth" name="PhysHlth" placeholder="0" min="0" max="30" required>
                         <button type="button" class="num-btn" onclick="adjustVal('PhysHlth',1)">+</button>
                     </div>
                 </div>
@@ -351,7 +351,10 @@ const progressPct  = document.getElementById('progressPct');
 const filledCount  = document.getElementById('filledCount');
 const total = 19;
 
-// All radio group names (13 yes/no fields)
+// Track which stepper/slider fields were explicitly touched
+const touched = { GenHlth: false, MentHlth: false, PhysHlth: false };
+
+// All radio group names (12 yes/no fields)
 const radioNames = [
     'HighBP','HighChol','CholCheck','Stroke','DiffWalk',
     'Smoker','HvyAlcoholConsump','PhysActivity','Fruits','Veggies',
@@ -367,19 +370,21 @@ function updateProgress() {
         if (el && el.value) filled++;
     });
 
-    // 2. Number inputs: BMI, MentHlth, PhysHlth (3 fields)
-    ['BMI','MentHlth','PhysHlth'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el && el.value !== '') filled++;
-    });
+    // 2. Number input: BMI (1 field — user typed)
+    const bmi = document.getElementById('BMI');
+    if (bmi && bmi.value !== '') filled++;
 
-    // 3. Radio groups: 12 yes/no fields
+    // 3. Steppers: MentHlth, PhysHlth — only if user pressed +/−
+    if (touched.MentHlth) filled++;
+    if (touched.PhysHlth) filled++;
+
+    // 4. GenHlth slider — only if user dragged it
+    if (touched.GenHlth) filled++;
+
+    // 5. Radio groups (12 fields)
     radioNames.forEach(name => {
         if (document.querySelector(`input[name="${name}"]:checked`)) filled++;
     });
-
-    // 4. GenHlth slider — always has a value (default = 3), counts as filled
-    filled += 1;
 
     const pct = Math.min(Math.round((filled / total) * 100), 100);
     progressFill.style.width = pct + '%';
@@ -387,10 +392,15 @@ function updateProgress() {
     filledCount.textContent  = filled;
 }
 
-// Attach listeners
-document.querySelectorAll('input, select').forEach(el => {
+// Attach listeners to selects and BMI
+document.querySelectorAll('select, input[type="number"]#BMI').forEach(el => {
     el.addEventListener('change', updateProgress);
     el.addEventListener('input',  updateProgress);
+});
+
+// Attach listeners to radios
+document.querySelectorAll('input[type="radio"]').forEach(el => {
+    el.addEventListener('change', updateProgress);
 });
 
 // ── BMI hint ──
@@ -409,24 +419,26 @@ document.getElementById('BMI').addEventListener('input', function () {
 const genLabels = ['Excellent', 'Very Good', 'Good', 'Fair', 'Poor'];
 const sliderEl  = document.getElementById('GenHlthRange');
 
-function updateSlider(v) {
+function updateSlider(v, userAction) {
     document.getElementById('GenHlth').value = v;
     document.getElementById('genHlthVal').textContent = genLabels[v - 1];
-    // Update track fill gradient
     const pct = ((v - 1) / 4) * 100;
     sliderEl.style.background =
         `linear-gradient(to right, #e63946 0%, #e63946 ${pct}%, #e5e7eb ${pct}%, #e5e7eb 100%)`;
+    if (userAction) { touched.GenHlth = true; }
     updateProgress();
 }
 
-sliderEl.addEventListener('input', function () { updateSlider(parseInt(this.value)); });
+sliderEl.addEventListener('input', function () { updateSlider(parseInt(this.value), true); });
 
 // ── Number stepper ──
 function adjustVal(id, delta) {
     const el  = document.getElementById(id);
     const min = parseInt(el.min);
     const max = parseInt(el.max);
-    el.value  = Math.min(max, Math.max(min, parseInt(el.value || 0) + delta));
+    const cur = el.value === '' ? 0 : parseInt(el.value);
+    el.value  = Math.min(max, Math.max(min, cur + delta));
+    touched[id] = true;
     updateProgress();
 }
 
@@ -436,8 +448,17 @@ const observer = new IntersectionObserver((entries) => {
 }, { threshold: 0.1 });
 document.querySelectorAll('.form-section').forEach(s => observer.observe(s));
 
-// ── Submit loading state ──
-document.getElementById('mainForm').addEventListener('submit', function () {
+// ── Submit: validate steppers have a value, then show loading ──
+document.getElementById('mainForm').addEventListener('submit', function (e) {
+    // fill empty steppers with 0 before submitting
+    ['MentHlth','PhysHlth'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el.value === '') el.value = 0;
+    });
+    // fill GenHlth hidden if untouched
+    const gh = document.getElementById('GenHlth');
+    if (!gh.value) gh.value = 3;
+
     const btn = document.getElementById('submitBtn');
     btn.classList.add('loading');
     btn.querySelector('.btn-text').textContent = 'Analysing...';
@@ -445,8 +466,8 @@ document.getElementById('mainForm').addEventListener('submit', function () {
 
 // ── Init on load ──
 window.addEventListener('load', () => {
-    updateSlider(3); // set default slider gradient
-    updateProgress();
+    updateSlider(3, false); // set slider gradient but don't mark as touched
+    updateProgress();       // should start at 0%
     const banner = document.getElementById('resultBanner');
     if (banner) banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
