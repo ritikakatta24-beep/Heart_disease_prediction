@@ -346,21 +346,40 @@
 </footer>
 
 <script>
-// ── Progress tracker ──
-const allInputs = document.querySelectorAll('input[required], select[required]');
 const progressFill = document.getElementById('progressFill');
 const progressPct  = document.getElementById('progressPct');
 const filledCount  = document.getElementById('filledCount');
 const total = 19;
 
+// All radio group names (13 yes/no fields)
+const radioNames = [
+    'HighBP','HighChol','CholCheck','Stroke','DiffWalk',
+    'Smoker','HvyAlcoholConsump','PhysActivity','Fruits','Veggies',
+    'AnyHealthcare','NoDocbcCost'
+];
+
 function updateProgress() {
     let filled = 0;
-    // selects & text inputs
-    document.querySelectorAll('select[required]').forEach(s => { if (s.value) filled++; });
-    document.querySelectorAll('input[type="number"][required]').forEach(i => { if (i.value !== '') filled++; });
-    // radio groups
-    const radioGroups = [...new Set([...document.querySelectorAll('input[type="radio"]')].map(r => r.name))];
-    radioGroups.forEach(name => { if (document.querySelector(`input[name="${name}"]:checked`)) filled++; });
+
+    // 1. Selects: Age, Sex, Diabetes (3 fields)
+    ['Age','Sex','Diabetes'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.value) filled++;
+    });
+
+    // 2. Number inputs: BMI, MentHlth, PhysHlth (3 fields)
+    ['BMI','MentHlth','PhysHlth'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.value !== '') filled++;
+    });
+
+    // 3. Radio groups: 12 yes/no fields
+    radioNames.forEach(name => {
+        if (document.querySelector(`input[name="${name}"]:checked`)) filled++;
+    });
+
+    // 4. GenHlth slider — always has a value (default = 3), counts as filled
+    filled += 1;
 
     const pct = Math.min(Math.round((filled / total) * 100), 100);
     progressFill.style.width = pct + '%';
@@ -368,6 +387,7 @@ function updateProgress() {
     filledCount.textContent  = filled;
 }
 
+// Attach listeners
 document.querySelectorAll('input, select').forEach(el => {
     el.addEventListener('change', updateProgress);
     el.addEventListener('input',  updateProgress);
@@ -378,21 +398,28 @@ document.getElementById('BMI').addEventListener('input', function () {
     const bmi = parseFloat(this.value);
     const hint = document.getElementById('bmiHint');
     if (!bmi) { hint.textContent = ''; return; }
-    if (bmi < 18.5)      hint.textContent = 'Underweight';
-    else if (bmi < 25)   hint.textContent = 'Normal weight';
-    else if (bmi < 30)   hint.textContent = 'Overweight';
-    else                 hint.textContent = 'Obese';
+    if (bmi < 18.5)    hint.textContent = 'Underweight';
+    else if (bmi < 25) hint.textContent = 'Normal weight';
+    else if (bmi < 30) hint.textContent = 'Overweight';
+    else               hint.textContent = 'Obese';
     hint.className = 'bmi-hint visible';
 });
 
 // ── GenHlth slider ──
 const genLabels = ['Excellent', 'Very Good', 'Good', 'Fair', 'Poor'];
-document.getElementById('GenHlthRange').addEventListener('input', function () {
-    const v = parseInt(this.value);
+const sliderEl  = document.getElementById('GenHlthRange');
+
+function updateSlider(v) {
     document.getElementById('GenHlth').value = v;
     document.getElementById('genHlthVal').textContent = genLabels[v - 1];
+    // Update track fill gradient
+    const pct = ((v - 1) / 4) * 100;
+    sliderEl.style.background =
+        `linear-gradient(to right, #e63946 0%, #e63946 ${pct}%, #e5e7eb ${pct}%, #e5e7eb 100%)`;
     updateProgress();
-});
+}
+
+sliderEl.addEventListener('input', function () { updateSlider(parseInt(this.value)); });
 
 // ── Number stepper ──
 function adjustVal(id, delta) {
@@ -416,11 +443,12 @@ document.getElementById('mainForm').addEventListener('submit', function () {
     btn.querySelector('.btn-text').textContent = 'Analysing...';
 });
 
-// ── Scroll to result if present ──
+// ── Init on load ──
 window.addEventListener('load', () => {
+    updateSlider(3); // set default slider gradient
+    updateProgress();
     const banner = document.getElementById('resultBanner');
     if (banner) banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    updateProgress();
 });
 </script>
 
