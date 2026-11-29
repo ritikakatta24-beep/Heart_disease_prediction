@@ -3,65 +3,118 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Heart Disease Risk Predictor</title>
+    <title>CardioPredict — Heart Disease Risk Assessment</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 
-    <nav class="navbar">
-        <div class="nav-inner">
-            <div class="nav-logo">
-                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="#e63946"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-                <span>CardioPredict</span>
+<!-- ───── NAVBAR ───── -->
+<nav class="navbar">
+    <div class="nav-inner">
+        <div class="nav-logo">
+            <div class="logo-pulse">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
             </div>
-            <div class="nav-tag">ML-Based Cardiovascular Risk Assessment</div>
+            <span>CardioPredict</span>
         </div>
-    </nav>
-
-    <main class="main">
-
-        <div class="hero">
-            <h1>Heart Disease Risk Predictor</h1>
-            <p>A machine learning model trained on cardiovascular health data. Fill in the form below to assess your risk level.</p>
-        </div>
-
-        <!-- Result Banner -->
-        {% if result %}
-        <div class="result-banner {{ risk_class }}">
-            <div class="result-icon">
-                {% if risk_class == 'high-risk' %}
-                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
-                {% elif risk_class == 'low-risk' %}
-                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                {% endif %}
+        <div class="nav-center">
+            <div class="ecg-wrap">
+                <svg class="ecg-line" viewBox="0 0 300 50" preserveAspectRatio="none">
+                    <polyline points="0,25 40,25 50,5 60,45 70,25 90,25 100,15 110,35 120,25 300,25" fill="none" stroke="#e63946" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
             </div>
-            <div class="result-text">
-                <h2>{{ result }}</h2>
+        </div>
+        <div class="nav-right">ML-Based Risk Assessment</div>
+    </div>
+</nav>
+
+<!-- ───── HERO ───── -->
+<section class="hero">
+    <div class="hero-inner">
+        <div class="hero-badge">Logistic Regression Model</div>
+        <h1>Heart Disease<br><span class="hero-accent">Risk Predictor</span></h1>
+        <p>Fill in your health profile across 4 categories. Our trained model will assess your cardiovascular risk in seconds.</p>
+        <div class="hero-stats">
+            <div class="stat"><span class="stat-num">19</span><span class="stat-label">Health Features</span></div>
+            <div class="stat-divider"></div>
+            <div class="stat"><span class="stat-num">4</span><span class="stat-label">Risk Categories</span></div>
+            <div class="stat-divider"></div>
+            <div class="stat"><span class="stat-num">ML</span><span class="stat-label">Powered</span></div>
+        </div>
+    </div>
+    <div class="hero-graphic">
+        <div class="pulse-ring r1"></div>
+        <div class="pulse-ring r2"></div>
+        <div class="pulse-ring r3"></div>
+        <div class="heart-center">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="white"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </div>
+    </div>
+</section>
+
+<!-- ───── PROGRESS BAR ───── -->
+<div class="progress-wrap">
+    <div class="progress-inner">
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-label"><span id="progressPct">0%</span> completed</div>
+    </div>
+</div>
+
+<main class="main">
+
+    <!-- ── RESULT ── -->
+    {% if result %}
+    <div class="result-banner {{ risk_class }}" id="resultBanner">
+        <div class="result-left">
+            <div class="result-icon-wrap">
                 {% if risk_class == 'high-risk' %}
-                    <p>Our model indicates elevated cardiovascular risk. Please consult a healthcare professional for a thorough clinical evaluation.</p>
-                {% elif risk_class == 'low-risk' %}
-                    <p>Our model indicates a low cardiovascular risk. Continue maintaining a healthy lifestyle and regular checkups.</p>
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="white"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
                 {% else %}
-                    <p>Something went wrong. Please try again.</p>
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                {% endif %}
+            </div>
+            <div>
+                <div class="result-label">Prediction Result</div>
+                <div class="result-title">{{ result }}</div>
+                {% if risk_class == 'high-risk' %}
+                <div class="result-desc">Our model indicates elevated cardiovascular risk. Please consult a qualified healthcare professional for clinical evaluation.</div>
+                {% elif risk_class == 'low-risk' %}
+                <div class="result-desc">Our model indicates a low cardiovascular risk. Maintain your healthy habits and schedule regular checkups.</div>
+                {% else %}
+                <div class="result-desc">An error occurred. Please check your inputs and try again.</div>
                 {% endif %}
             </div>
         </div>
-        {% endif %}
+        <div class="result-meter">
+            {% if risk_class == 'high-risk' %}
+            <div class="meter-arc high"></div>
+            <div class="meter-label">High Risk</div>
+            {% elif risk_class == 'low-risk' %}
+            <div class="meter-arc low"></div>
+            <div class="meter-label">Low Risk</div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
 
-        <form action="/predict" method="POST" class="predict-form">
+    <form action="/predict" method="POST" class="predict-form" id="mainForm">
 
-            <div class="form-section">
-                <div class="section-header">
-                    <div class="section-num">01</div>
-                    <div>
-                        <div class="section-title">Demographics</div>
-                        <div class="section-sub">Basic personal and physical information</div>
-                    </div>
+        <!-- ── SECTION 1 ── -->
+        <div class="form-section" data-section="1">
+            <div class="section-header">
+                <div class="section-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                    <span>01 / Demographics</span>
                 </div>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="Age">Age Category</label>
+                <p class="section-desc">Basic personal and physical information</p>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="Age">Age Category</label>
+                    <div class="select-wrap">
                         <select id="Age" name="Age" required>
                             <option value="" disabled selected>Select age range</option>
                             <option value="1">18 – 24</option>
@@ -78,208 +131,298 @@
                             <option value="12">75 – 79</option>
                             <option value="13">80 or older</option>
                         </select>
+                        <svg class="select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                     </div>
-
-                    <div class="form-group">
-                        <label for="Sex">Biological Sex</label>
+                </div>
+                <div class="form-group">
+                    <label for="Sex">Biological Sex</label>
+                    <div class="select-wrap">
                         <select id="Sex" name="Sex" required>
                             <option value="" disabled selected>Select</option>
                             <option value="1">Male</option>
                             <option value="0">Female</option>
                         </select>
+                        <svg class="select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                     </div>
-
-                    <div class="form-group">
-                        <label for="BMI">Body Mass Index (BMI)</label>
-                        <input type="number" step="0.1" id="BMI" name="BMI" placeholder="e.g. 25.0" min="10" max="80" required>
-                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="BMI">Body Mass Index (BMI)</label>
+                    <input type="number" step="0.1" id="BMI" name="BMI" placeholder="e.g. 25.0" min="10" max="80" required>
+                    <div class="bmi-hint" id="bmiHint"></div>
                 </div>
             </div>
+        </div>
 
-            <div class="form-section">
-                <div class="section-header">
-                    <div class="section-num">02</div>
-                    <div>
-                        <div class="section-title">Medical History</div>
-                        <div class="section-sub">Pre-existing conditions and clinical indicators</div>
+        <!-- ── SECTION 2 ── -->
+        <div class="form-section" data-section="2">
+            <div class="section-header">
+                <div class="section-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+                    <span>02 / Medical History</span>
+                </div>
+                <p class="section-desc">Pre-existing conditions and clinical indicators</p>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>High Blood Pressure</label>
+                    <div class="toggle-group">
+                        <label class="toggle-btn"><input type="radio" name="HighBP" value="1" required><span>Yes</span></label>
+                        <label class="toggle-btn"><input type="radio" name="HighBP" value="0"><span>No</span></label>
                     </div>
                 </div>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="HighBP">High Blood Pressure</label>
-                        <select id="HighBP" name="HighBP" required>
-                            <option value="" disabled selected>Select</option>
-                            <option value="1">Yes</option>
-                            <option value="0">No</option>
-                        </select>
+                <div class="form-group">
+                    <label>High Cholesterol</label>
+                    <div class="toggle-group">
+                        <label class="toggle-btn"><input type="radio" name="HighChol" value="1" required><span>Yes</span></label>
+                        <label class="toggle-btn"><input type="radio" name="HighChol" value="0"><span>No</span></label>
                     </div>
-
-                    <div class="form-group">
-                        <label for="HighChol">High Cholesterol</label>
-                        <select id="HighChol" name="HighChol" required>
-                            <option value="" disabled selected>Select</option>
-                            <option value="1">Yes</option>
-                            <option value="0">No</option>
-                        </select>
+                </div>
+                <div class="form-group">
+                    <label>Cholesterol Check (last 5 yrs)</label>
+                    <div class="toggle-group">
+                        <label class="toggle-btn"><input type="radio" name="CholCheck" value="1" required><span>Yes</span></label>
+                        <label class="toggle-btn"><input type="radio" name="CholCheck" value="0"><span>No</span></label>
                     </div>
-
-                    <div class="form-group">
-                        <label for="CholCheck">Cholesterol Check (last 5 years)</label>
-                        <select id="CholCheck" name="CholCheck" required>
-                            <option value="" disabled selected>Select</option>
-                            <option value="1">Yes</option>
-                            <option value="0">No</option>
-                        </select>
+                </div>
+                <div class="form-group">
+                    <label>History of Stroke</label>
+                    <div class="toggle-group">
+                        <label class="toggle-btn"><input type="radio" name="Stroke" value="1" required><span>Yes</span></label>
+                        <label class="toggle-btn"><input type="radio" name="Stroke" value="0"><span>No</span></label>
                     </div>
-
-                    <div class="form-group">
-                        <label for="Stroke">History of Stroke</label>
-                        <select id="Stroke" name="Stroke" required>
-                            <option value="" disabled selected>Select</option>
-                            <option value="1">Yes</option>
-                            <option value="0">No</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="Diabetes">Diabetes Status</label>
+                </div>
+                <div class="form-group">
+                    <label for="Diabetes">Diabetes Status</label>
+                    <div class="select-wrap">
                         <select id="Diabetes" name="Diabetes" required>
                             <option value="" disabled selected>Select</option>
                             <option value="0">No Diabetes</option>
                             <option value="1">Pre-Diabetes</option>
                             <option value="2">Diabetes</option>
                         </select>
+                        <svg class="select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                     </div>
-
-                    <div class="form-group">
-                        <label for="DiffWalk">Difficulty Walking / Climbing Stairs</label>
-                        <select id="DiffWalk" name="DiffWalk" required>
-                            <option value="" disabled selected>Select</option>
-                            <option value="1">Yes</option>
-                            <option value="0">No</option>
-                        </select>
+                </div>
+                <div class="form-group">
+                    <label>Difficulty Walking / Climbing Stairs</label>
+                    <div class="toggle-group">
+                        <label class="toggle-btn"><input type="radio" name="DiffWalk" value="1" required><span>Yes</span></label>
+                        <label class="toggle-btn"><input type="radio" name="DiffWalk" value="0"><span>No</span></label>
                     </div>
                 </div>
             </div>
+        </div>
 
-            <div class="form-section">
-                <div class="section-header">
-                    <div class="section-num">03</div>
-                    <div>
-                        <div class="section-title">Lifestyle Factors</div>
-                        <div class="section-sub">Habits and behavioural health indicators</div>
+        <!-- ── SECTION 3 ── -->
+        <div class="form-section" data-section="3">
+            <div class="section-header">
+                <div class="section-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13.49 5.48c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-3.6 13.9l1-4.4 2.1 2v6h2v-7.5l-2.1-2 .6-3c1.3 1.5 3.3 2.5 5.5 2.5v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1l-5.2 2.2v4.7h2v-3.4l1.8-.7-1.6 8.1-4.9-1-.4 2 7 1.4z"/></svg>
+                    <span>03 / Lifestyle Factors</span>
+                </div>
+                <p class="section-desc">Habits and behavioural health indicators</p>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Smoker <span class="hint">(100+ cigarettes lifetime)</span></label>
+                    <div class="toggle-group">
+                        <label class="toggle-btn"><input type="radio" name="Smoker" value="1" required><span>Yes</span></label>
+                        <label class="toggle-btn"><input type="radio" name="Smoker" value="0"><span>No</span></label>
                     </div>
                 </div>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="Smoker">Smoker <span class="hint">(100+ cigarettes lifetime)</span></label>
-                        <select id="Smoker" name="Smoker" required>
-                            <option value="" disabled selected>Select</option>
-                            <option value="1">Yes</option>
-                            <option value="0">No</option>
-                        </select>
+                <div class="form-group">
+                    <label>Heavy Alcohol Consumption</label>
+                    <div class="toggle-group">
+                        <label class="toggle-btn"><input type="radio" name="HvyAlcoholConsump" value="1" required><span>Yes</span></label>
+                        <label class="toggle-btn"><input type="radio" name="HvyAlcoholConsump" value="0"><span>No</span></label>
                     </div>
-
-                    <div class="form-group">
-                        <label for="HvyAlcoholConsump">Heavy Alcohol Consumption</label>
-                        <select id="HvyAlcoholConsump" name="HvyAlcoholConsump" required>
-                            <option value="" disabled selected>Select</option>
-                            <option value="1">Yes</option>
-                            <option value="0">No</option>
-                        </select>
+                </div>
+                <div class="form-group">
+                    <label>Physical Activity <span class="hint">(past 30 days)</span></label>
+                    <div class="toggle-group">
+                        <label class="toggle-btn"><input type="radio" name="PhysActivity" value="1" required><span>Yes</span></label>
+                        <label class="toggle-btn"><input type="radio" name="PhysActivity" value="0"><span>No</span></label>
                     </div>
-
-                    <div class="form-group">
-                        <label for="PhysActivity">Physical Activity <span class="hint">(past 30 days)</span></label>
-                        <select id="PhysActivity" name="PhysActivity" required>
-                            <option value="" disabled selected>Select</option>
-                            <option value="1">Yes</option>
-                            <option value="0">No</option>
-                        </select>
+                </div>
+                <div class="form-group">
+                    <label>Daily Fruit Consumption</label>
+                    <div class="toggle-group">
+                        <label class="toggle-btn"><input type="radio" name="Fruits" value="1" required><span>Yes</span></label>
+                        <label class="toggle-btn"><input type="radio" name="Fruits" value="0"><span>No</span></label>
                     </div>
-
-                    <div class="form-group">
-                        <label for="Fruits">Daily Fruit Consumption</label>
-                        <select id="Fruits" name="Fruits" required>
-                            <option value="" disabled selected>Select</option>
-                            <option value="1">Yes</option>
-                            <option value="0">No</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="Veggies">Daily Vegetable Consumption</label>
-                        <select id="Veggies" name="Veggies" required>
-                            <option value="" disabled selected>Select</option>
-                            <option value="1">Yes</option>
-                            <option value="0">No</option>
-                        </select>
+                </div>
+                <div class="form-group">
+                    <label>Daily Vegetable Consumption</label>
+                    <div class="toggle-group">
+                        <label class="toggle-btn"><input type="radio" name="Veggies" value="1" required><span>Yes</span></label>
+                        <label class="toggle-btn"><input type="radio" name="Veggies" value="0"><span>No</span></label>
                     </div>
                 </div>
             </div>
+        </div>
 
-            <div class="form-section">
-                <div class="section-header">
-                    <div class="section-num">04</div>
-                    <div>
-                        <div class="section-title">Healthcare Access & General Health</div>
-                        <div class="section-sub">Self-reported health status and access to care</div>
+        <!-- ── SECTION 4 ── -->
+        <div class="form-section" data-section="4">
+            <div class="section-header">
+                <div class="section-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l7.59-7.59L21 8l-9 9z"/></svg>
+                    <span>04 / Healthcare &amp; General Health</span>
+                </div>
+                <p class="section-desc">Self-reported health status and access to care</p>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="GenHlth">General Health (self-rated)</label>
+                    <div class="slider-wrap">
+                        <input type="range" id="GenHlthRange" min="1" max="5" value="3" class="slider">
+                        <div class="slider-labels">
+                            <span>Excellent</span><span>Very Good</span><span>Good</span><span>Fair</span><span>Poor</span>
+                        </div>
+                        <div class="slider-value" id="genHlthVal">Good</div>
+                        <input type="hidden" id="GenHlth" name="GenHlth" value="3">
                     </div>
                 </div>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="GenHlth">General Health (self-rated)</label>
-                        <select id="GenHlth" name="GenHlth" required>
-                            <option value="" disabled selected>Select</option>
-                            <option value="1">Excellent</option>
-                            <option value="2">Very Good</option>
-                            <option value="3">Good</option>
-                            <option value="4">Fair</option>
-                            <option value="5">Poor</option>
-                        </select>
+                <div class="form-group">
+                    <label for="MentHlth">Poor Mental Health Days <span class="hint">(past 30)</span></label>
+                    <div class="number-input-wrap">
+                        <button type="button" class="num-btn" onclick="adjustVal('MentHlth',-1)">−</button>
+                        <input type="number" id="MentHlth" name="MentHlth" value="0" min="0" max="30" required>
+                        <button type="button" class="num-btn" onclick="adjustVal('MentHlth',1)">+</button>
                     </div>
-
-                    <div class="form-group">
-                        <label for="MentHlth">Poor Mental Health Days <span class="hint">(past 30)</span></label>
-                        <input type="number" id="MentHlth" name="MentHlth" placeholder="0 – 30" min="0" max="30" required>
+                </div>
+                <div class="form-group">
+                    <label for="PhysHlth">Poor Physical Health Days <span class="hint">(past 30)</span></label>
+                    <div class="number-input-wrap">
+                        <button type="button" class="num-btn" onclick="adjustVal('PhysHlth',-1)">−</button>
+                        <input type="number" id="PhysHlth" name="PhysHlth" value="0" min="0" max="30" required>
+                        <button type="button" class="num-btn" onclick="adjustVal('PhysHlth',1)">+</button>
                     </div>
-
-                    <div class="form-group">
-                        <label for="PhysHlth">Poor Physical Health Days <span class="hint">(past 30)</span></label>
-                        <input type="number" id="PhysHlth" name="PhysHlth" placeholder="0 – 30" min="0" max="30" required>
+                </div>
+                <div class="form-group">
+                    <label>Healthcare Coverage</label>
+                    <div class="toggle-group">
+                        <label class="toggle-btn"><input type="radio" name="AnyHealthcare" value="1" required><span>Yes</span></label>
+                        <label class="toggle-btn"><input type="radio" name="AnyHealthcare" value="0"><span>No</span></label>
                     </div>
-
-                    <div class="form-group">
-                        <label for="AnyHealthcare">Healthcare Coverage</label>
-                        <select id="AnyHealthcare" name="AnyHealthcare" required>
-                            <option value="" disabled selected>Select</option>
-                            <option value="1">Yes</option>
-                            <option value="0">No</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="NoDocbcCost">Avoided Doctor Due to Cost</label>
-                        <select id="NoDocbcCost" name="NoDocbcCost" required>
-                            <option value="" disabled selected>Select</option>
-                            <option value="1">Yes</option>
-                            <option value="0">No</option>
-                        </select>
+                </div>
+                <div class="form-group">
+                    <label>Avoided Doctor Due to Cost</label>
+                    <div class="toggle-group">
+                        <label class="toggle-btn"><input type="radio" name="NoDocbcCost" value="1" required><span>Yes</span></label>
+                        <label class="toggle-btn"><input type="radio" name="NoDocbcCost" value="0"><span>No</span></label>
                     </div>
                 </div>
             </div>
+        </div>
 
-            <div class="form-footer">
-                <button type="submit" class="predict-btn">Run Prediction</button>
-                <p class="disclaimer">This tool uses a Logistic Regression model and is intended for educational purposes only. It is not a substitute for professional medical advice.</p>
+        <!-- ── SUBMIT ── -->
+        <div class="submit-section">
+            <div class="submit-info">
+                <div class="fields-counter"><span id="filledCount">0</span> / 19 fields filled</div>
             </div>
+            <button type="submit" class="predict-btn" id="submitBtn">
+                <span class="btn-text">Run Prediction</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+            <p class="disclaimer">This tool is for educational purposes only and is not a substitute for professional medical advice.</p>
+        </div>
 
-        </form>
-    </main>
+    </form>
+</main>
 
-    <footer class="footer">
-        <p>Heart Disease Risk Predictor &mdash; Machine Learning Project &mdash; Built with Flask &amp; scikit-learn</p>
-    </footer>
+<footer class="footer">
+    <div class="footer-inner">
+        <div class="footer-logo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#e63946"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            CardioPredict
+        </div>
+        <div class="footer-tags">
+            <span class="tag">Flask</span>
+            <span class="tag">scikit-learn</span>
+            <span class="tag">Logistic Regression</span>
+            <span class="tag">Machine Learning</span>
+        </div>
+    </div>
+</footer>
+
+<script>
+// ── Progress tracker ──
+const allInputs = document.querySelectorAll('input[required], select[required]');
+const progressFill = document.getElementById('progressFill');
+const progressPct  = document.getElementById('progressPct');
+const filledCount  = document.getElementById('filledCount');
+const total = 19;
+
+function updateProgress() {
+    let filled = 0;
+    // selects & text inputs
+    document.querySelectorAll('select[required]').forEach(s => { if (s.value) filled++; });
+    document.querySelectorAll('input[type="number"][required]').forEach(i => { if (i.value !== '') filled++; });
+    // radio groups
+    const radioGroups = [...new Set([...document.querySelectorAll('input[type="radio"]')].map(r => r.name))];
+    radioGroups.forEach(name => { if (document.querySelector(`input[name="${name}"]:checked`)) filled++; });
+
+    const pct = Math.min(Math.round((filled / total) * 100), 100);
+    progressFill.style.width = pct + '%';
+    progressPct.textContent  = pct + '%';
+    filledCount.textContent  = filled;
+}
+
+document.querySelectorAll('input, select').forEach(el => {
+    el.addEventListener('change', updateProgress);
+    el.addEventListener('input',  updateProgress);
+});
+
+// ── BMI hint ──
+document.getElementById('BMI').addEventListener('input', function () {
+    const bmi = parseFloat(this.value);
+    const hint = document.getElementById('bmiHint');
+    if (!bmi) { hint.textContent = ''; return; }
+    if (bmi < 18.5)      hint.textContent = 'Underweight';
+    else if (bmi < 25)   hint.textContent = 'Normal weight';
+    else if (bmi < 30)   hint.textContent = 'Overweight';
+    else                 hint.textContent = 'Obese';
+    hint.className = 'bmi-hint visible';
+});
+
+// ── GenHlth slider ──
+const genLabels = ['Excellent', 'Very Good', 'Good', 'Fair', 'Poor'];
+document.getElementById('GenHlthRange').addEventListener('input', function () {
+    const v = parseInt(this.value);
+    document.getElementById('GenHlth').value = v;
+    document.getElementById('genHlthVal').textContent = genLabels[v - 1];
+    updateProgress();
+});
+
+// ── Number stepper ──
+function adjustVal(id, delta) {
+    const el  = document.getElementById(id);
+    const min = parseInt(el.min);
+    const max = parseInt(el.max);
+    el.value  = Math.min(max, Math.max(min, parseInt(el.value || 0) + delta));
+    updateProgress();
+}
+
+// ── Section entrance animation ──
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.form-section').forEach(s => observer.observe(s));
+
+// ── Submit loading state ──
+document.getElementById('mainForm').addEventListener('submit', function () {
+    const btn = document.getElementById('submitBtn');
+    btn.classList.add('loading');
+    btn.querySelector('.btn-text').textContent = 'Analysing...';
+});
+
+// ── Scroll to result if present ──
+window.addEventListener('load', () => {
+    const banner = document.getElementById('resultBanner');
+    if (banner) banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    updateProgress();
+});
+</script>
 
 </body>
 </html>
