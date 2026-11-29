@@ -3,237 +3,283 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Heart Disease Predictor ❤️</title>
+    <title>Heart Disease Risk Predictor</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
-    <!-- Floating hearts background -->
-    <div class="floating-hearts">
-        <span>❤️</span><span>💗</span><span>❤️</span><span>💓</span>
-        <span>❤️</span><span>💗</span><span>💓</span><span>❤️</span>
-    </div>
+    <nav class="navbar">
+        <div class="nav-inner">
+            <div class="nav-logo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="#e63946"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <span>CardioPredict</span>
+            </div>
+            <div class="nav-tag">ML-Based Cardiovascular Risk Assessment</div>
+        </div>
+    </nav>
 
-    <div class="container">
-        <div class="header">
-            <h1>❤️ Heart Disease Predictor</h1>
-            <p>Answer a few questions about your health and lifestyle!</p>
+    <main class="main">
+
+        <div class="hero">
+            <h1>Heart Disease Risk Predictor</h1>
+            <p>A machine learning model trained on cardiovascular health data. Fill in the form below to assess your risk level.</p>
         </div>
 
         <!-- Result Banner -->
         {% if result %}
         <div class="result-banner {{ risk_class }}">
-            <h2>{{ result }}</h2>
-            {% if risk_class == 'high-risk' %}
-                <p>Please consult a doctor for a detailed checkup. This is just a prediction, not a diagnosis.</p>
-            {% elif risk_class == 'low-risk' %}
-                <p>Looking good! Keep maintaining a healthy lifestyle 🎉</p>
-            {% endif %}
+            <div class="result-icon">
+                {% if risk_class == 'high-risk' %}
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+                {% elif risk_class == 'low-risk' %}
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                {% endif %}
+            </div>
+            <div class="result-text">
+                <h2>{{ result }}</h2>
+                {% if risk_class == 'high-risk' %}
+                    <p>Our model indicates elevated cardiovascular risk. Please consult a healthcare professional for a thorough clinical evaluation.</p>
+                {% elif risk_class == 'low-risk' %}
+                    <p>Our model indicates a low cardiovascular risk. Continue maintaining a healthy lifestyle and regular checkups.</p>
+                {% else %}
+                    <p>Something went wrong. Please try again.</p>
+                {% endif %}
+            </div>
         </div>
         {% endif %}
 
         <form action="/predict" method="POST" class="predict-form">
 
-            <!-- Section: Basic Info -->
-            <div class="section-title">🧑 Basic Info</div>
-            <div class="form-grid">
-                <div class="form-group">
-                    <label for="Age">🎂 Age Category</label>
-                    <select id="Age" name="Age" required>
-                        <option value="" disabled selected>Select</option>
-                        <option value="1">18-24</option>
-                        <option value="2">25-29</option>
-                        <option value="3">30-34</option>
-                        <option value="4">35-39</option>
-                        <option value="5">40-44</option>
-                        <option value="6">45-49</option>
-                        <option value="7">50-54</option>
-                        <option value="8">55-59</option>
-                        <option value="9">60-64</option>
-                        <option value="10">65-69</option>
-                        <option value="11">70-74</option>
-                        <option value="12">75-79</option>
-                        <option value="13">80 or older</option>
-                    </select>
+            <div class="form-section">
+                <div class="section-header">
+                    <div class="section-num">01</div>
+                    <div>
+                        <div class="section-title">Demographics</div>
+                        <div class="section-sub">Basic personal and physical information</div>
+                    </div>
                 </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="Age">Age Category</label>
+                        <select id="Age" name="Age" required>
+                            <option value="" disabled selected>Select age range</option>
+                            <option value="1">18 – 24</option>
+                            <option value="2">25 – 29</option>
+                            <option value="3">30 – 34</option>
+                            <option value="4">35 – 39</option>
+                            <option value="5">40 – 44</option>
+                            <option value="6">45 – 49</option>
+                            <option value="7">50 – 54</option>
+                            <option value="8">55 – 59</option>
+                            <option value="9">60 – 64</option>
+                            <option value="10">65 – 69</option>
+                            <option value="11">70 – 74</option>
+                            <option value="12">75 – 79</option>
+                            <option value="13">80 or older</option>
+                        </select>
+                    </div>
 
-                <div class="form-group">
-                    <label for="Sex">⚧ Sex</label>
-                    <select id="Sex" name="Sex" required>
-                        <option value="" disabled selected>Select</option>
-                        <option value="1">Male</option>
-                        <option value="0">Female</option>
-                    </select>
-                </div>
+                    <div class="form-group">
+                        <label for="Sex">Biological Sex</label>
+                        <select id="Sex" name="Sex" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="1">Male</option>
+                            <option value="0">Female</option>
+                        </select>
+                    </div>
 
-                <div class="form-group">
-                    <label for="BMI">⚖️ BMI</label>
-                    <input type="number" step="0.1" id="BMI" name="BMI" placeholder="e.g. 25.0" min="10" max="60" required>
-                </div>
-            </div>
-
-            <!-- Section: Medical History -->
-            <div class="section-title">🏥 Medical History</div>
-            <div class="form-grid">
-                <div class="form-group">
-                    <label for="HighBP">🩸 High Blood Pressure?</label>
-                    <select id="HighBP" name="HighBP" required>
-                        <option value="" disabled selected>Select</option>
-                        <option value="1">Yes</option>
-                        <option value="0">No</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="HighChol">🧪 High Cholesterol?</label>
-                    <select id="HighChol" name="HighChol" required>
-                        <option value="" disabled selected>Select</option>
-                        <option value="1">Yes</option>
-                        <option value="0">No</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="CholCheck">✅ Cholesterol Check in 5 yrs?</label>
-                    <select id="CholCheck" name="CholCheck" required>
-                        <option value="" disabled selected>Select</option>
-                        <option value="1">Yes</option>
-                        <option value="0">No</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="Stroke">🧠 Ever had a Stroke?</label>
-                    <select id="Stroke" name="Stroke" required>
-                        <option value="" disabled selected>Select</option>
-                        <option value="1">Yes</option>
-                        <option value="0">No</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="Diabetes">💉 Diabetes?</label>
-                    <select id="Diabetes" name="Diabetes" required>
-                        <option value="" disabled selected>Select</option>
-                        <option value="0">No</option>
-                        <option value="1">Pre-diabetes</option>
-                        <option value="2">Yes</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="DiffWalk">🚶 Difficulty Walking?</label>
-                    <select id="DiffWalk" name="DiffWalk" required>
-                        <option value="" disabled selected>Select</option>
-                        <option value="1">Yes</option>
-                        <option value="0">No</option>
-                    </select>
+                    <div class="form-group">
+                        <label for="BMI">Body Mass Index (BMI)</label>
+                        <input type="number" step="0.1" id="BMI" name="BMI" placeholder="e.g. 25.0" min="10" max="80" required>
+                    </div>
                 </div>
             </div>
 
-            <!-- Section: Lifestyle -->
-            <div class="section-title">🌿 Lifestyle</div>
-            <div class="form-grid">
-                <div class="form-group">
-                    <label for="Smoker">🚬 Smoker? (100+ cigarettes ever)</label>
-                    <select id="Smoker" name="Smoker" required>
-                        <option value="" disabled selected>Select</option>
-                        <option value="1">Yes</option>
-                        <option value="0">No</option>
-                    </select>
+            <div class="form-section">
+                <div class="section-header">
+                    <div class="section-num">02</div>
+                    <div>
+                        <div class="section-title">Medical History</div>
+                        <div class="section-sub">Pre-existing conditions and clinical indicators</div>
+                    </div>
                 </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="HighBP">High Blood Pressure</label>
+                        <select id="HighBP" name="HighBP" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
 
-                <div class="form-group">
-                    <label for="PhysActivity">🏃 Physical Activity (past 30 days)?</label>
-                    <select id="PhysActivity" name="PhysActivity" required>
-                        <option value="" disabled selected>Select</option>
-                        <option value="1">Yes</option>
-                        <option value="0">No</option>
-                    </select>
-                </div>
+                    <div class="form-group">
+                        <label for="HighChol">High Cholesterol</label>
+                        <select id="HighChol" name="HighChol" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
 
-                <div class="form-group">
-                    <label for="Fruits">🍎 Eat Fruits daily?</label>
-                    <select id="Fruits" name="Fruits" required>
-                        <option value="" disabled selected>Select</option>
-                        <option value="1">Yes</option>
-                        <option value="0">No</option>
-                    </select>
-                </div>
+                    <div class="form-group">
+                        <label for="CholCheck">Cholesterol Check (last 5 years)</label>
+                        <select id="CholCheck" name="CholCheck" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
 
-                <div class="form-group">
-                    <label for="Veggies">🥦 Eat Veggies daily?</label>
-                    <select id="Veggies" name="Veggies" required>
-                        <option value="" disabled selected>Select</option>
-                        <option value="1">Yes</option>
-                        <option value="0">No</option>
-                    </select>
-                </div>
+                    <div class="form-group">
+                        <label for="Stroke">History of Stroke</label>
+                        <select id="Stroke" name="Stroke" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
 
-                <div class="form-group">
-                    <label for="HvyAlcoholConsump">🍺 Heavy Alcohol?</label>
-                    <select id="HvyAlcoholConsump" name="HvyAlcoholConsump" required>
-                        <option value="" disabled selected>Select</option>
-                        <option value="1">Yes</option>
-                        <option value="0">No</option>
-                    </select>
-                </div>
-            </div>
+                    <div class="form-group">
+                        <label for="Diabetes">Diabetes Status</label>
+                        <select id="Diabetes" name="Diabetes" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="0">No Diabetes</option>
+                            <option value="1">Pre-Diabetes</option>
+                            <option value="2">Diabetes</option>
+                        </select>
+                    </div>
 
-            <!-- Section: Health Status -->
-            <div class="section-title">📋 Health Status</div>
-            <div class="form-grid">
-                <div class="form-group">
-                    <label for="GenHlth">💪 General Health</label>
-                    <select id="GenHlth" name="GenHlth" required>
-                        <option value="" disabled selected>Select</option>
-                        <option value="1">Excellent</option>
-                        <option value="2">Very Good</option>
-                        <option value="3">Good</option>
-                        <option value="4">Fair</option>
-                        <option value="5">Poor</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="MentHlth">🧘 Bad Mental Health Days (past 30)</label>
-                    <input type="number" id="MentHlth" name="MentHlth" placeholder="0-30" min="0" max="30" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="PhysHlth">🤕 Bad Physical Health Days (past 30)</label>
-                    <input type="number" id="PhysHlth" name="PhysHlth" placeholder="0-30" min="0" max="30" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="AnyHealthcare">🏨 Have Healthcare Coverage?</label>
-                    <select id="AnyHealthcare" name="AnyHealthcare" required>
-                        <option value="" disabled selected>Select</option>
-                        <option value="1">Yes</option>
-                        <option value="0">No</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="NoDocbcCost">💸 Couldn't see doctor (cost)?</label>
-                    <select id="NoDocbcCost" name="NoDocbcCost" required>
-                        <option value="" disabled selected>Select</option>
-                        <option value="1">Yes</option>
-                        <option value="0">No</option>
-                    </select>
+                    <div class="form-group">
+                        <label for="DiffWalk">Difficulty Walking / Climbing Stairs</label>
+                        <select id="DiffWalk" name="DiffWalk" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
                 </div>
             </div>
 
-            <button type="submit" class="predict-btn">
-                🔍 Predict My Heart Health
-            </button>
+            <div class="form-section">
+                <div class="section-header">
+                    <div class="section-num">03</div>
+                    <div>
+                        <div class="section-title">Lifestyle Factors</div>
+                        <div class="section-sub">Habits and behavioural health indicators</div>
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="Smoker">Smoker <span class="hint">(100+ cigarettes lifetime)</span></label>
+                        <select id="Smoker" name="Smoker" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="HvyAlcoholConsump">Heavy Alcohol Consumption</label>
+                        <select id="HvyAlcoholConsump" name="HvyAlcoholConsump" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="PhysActivity">Physical Activity <span class="hint">(past 30 days)</span></label>
+                        <select id="PhysActivity" name="PhysActivity" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Fruits">Daily Fruit Consumption</label>
+                        <select id="Fruits" name="Fruits" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Veggies">Daily Vegetable Consumption</label>
+                        <select id="Veggies" name="Veggies" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-header">
+                    <div class="section-num">04</div>
+                    <div>
+                        <div class="section-title">Healthcare Access & General Health</div>
+                        <div class="section-sub">Self-reported health status and access to care</div>
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="GenHlth">General Health (self-rated)</label>
+                        <select id="GenHlth" name="GenHlth" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="1">Excellent</option>
+                            <option value="2">Very Good</option>
+                            <option value="3">Good</option>
+                            <option value="4">Fair</option>
+                            <option value="5">Poor</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="MentHlth">Poor Mental Health Days <span class="hint">(past 30)</span></label>
+                        <input type="number" id="MentHlth" name="MentHlth" placeholder="0 – 30" min="0" max="30" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="PhysHlth">Poor Physical Health Days <span class="hint">(past 30)</span></label>
+                        <input type="number" id="PhysHlth" name="PhysHlth" placeholder="0 – 30" min="0" max="30" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="AnyHealthcare">Healthcare Coverage</label>
+                        <select id="AnyHealthcare" name="AnyHealthcare" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="NoDocbcCost">Avoided Doctor Due to Cost</label>
+                        <select id="NoDocbcCost" name="NoDocbcCost" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-footer">
+                <button type="submit" class="predict-btn">Run Prediction</button>
+                <p class="disclaimer">This tool uses a Logistic Regression model and is intended for educational purposes only. It is not a substitute for professional medical advice.</p>
+            </div>
+
         </form>
+    </main>
 
-        <div class="footer">
-            <p>⚠️ <strong>Disclaimer:</strong> This tool is for educational purposes only. Always consult a real doctor for medical advice.</p>
-        </div>
-    </div>
+    <footer class="footer">
+        <p>Heart Disease Risk Predictor &mdash; Machine Learning Project &mdash; Built with Flask &amp; scikit-learn</p>
+    </footer>
 
 </body>
 </html>
